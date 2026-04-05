@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabula MVP — Internal Docs</title>
+    <style>
+        :root {
+            --primary: #2d3561;
+            --primary-light: #6b7199;
+            --accent: #2a9d8f;
+            --bg: #fafbfd;
+            --card: #ffffff;
+            --border: #e2e5ed;
+            --text: #1a1a2e;
+            --muted: #6b7280;
+            --green: #059669;
+            --yellow: #d97706;
+            --red: #dc2626;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a1a3e 100%);
+            color: white; padding: 3rem 2rem; text-align: center;
+        }
+        .header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .header p { opacity: 0.8; font-size: 1.1rem; }
+        .header .badge { display: inline-block; background: var(--accent); padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; margin-top: 0.5rem; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+        .nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2rem; position: sticky; top: 0; background: var(--bg); padding: 1rem 0; z-index: 10; border-bottom: 1px solid var(--border); }
+        .nav a { padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; color: var(--primary); border: 1px solid var(--border); font-size: 0.85rem; transition: all 0.2s; }
+        .nav a:hover, .nav a.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        section { margin-bottom: 3rem; }
+        h2 { font-size: 1.5rem; color: var(--primary); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); }
+        h3 { font-size: 1.15rem; color: var(--primary); margin: 1.5rem 0 0.75rem; }
+
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+        th { background: var(--primary); color: white; padding: 0.75rem; text-align: left; font-weight: 600; }
+        td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); }
+        tr:hover { background: #f8f9fc; }
+
+        .status { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+        .status-done { background: #d1fae5; color: var(--green); }
+        .status-partial { background: #fef3c7; color: var(--yellow); }
+        .status-todo { background: #fee2e2; color: var(--red); }
+
+        .highlight { background: linear-gradient(135deg, #ecfdf5, #f0fdf4); border: 1px solid #a7f3d0; border-radius: 12px; padding: 1.5rem; margin: 1rem 0; }
+        .highlight.warn { background: linear-gradient(135deg, #fffbeb, #fef3c7); border-color: #fbbf24; }
+
+        .metric { text-align: center; padding: 1rem; }
+        .metric .number { font-size: 2rem; font-weight: 700; color: var(--accent); }
+        .metric .label { font-size: 0.8rem; color: var(--muted); }
+
+        .tag { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin: 0.1rem; }
+        .tag-tech { background: #ede9fe; color: #7c3aed; }
+        .tag-design { background: #fce7f3; color: #db2777; }
+
+        .compare-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.5rem; padding: 0.75rem; border-bottom: 1px solid var(--border); align-items: center; }
+        .compare-row.header { background: var(--primary); color: white; border-radius: 8px 8px 0 0; font-weight: 600; font-size: 0.85rem; }
+        .winner { background: #ecfdf5; }
+
+        .link-list a { display: block; padding: 0.5rem 0; color: var(--primary); text-decoration: none; border-bottom: 1px solid var(--border); }
+        .link-list a:hover { color: var(--accent); }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .card-grid { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Fabula MVP V1</h1>
+    <p>Technical Specification & Project Status</p>
+    <span class="badge">Updated: April 5, 2026</span>
+</div>
+
+<div class="container">
+
+<nav class="nav">
+    <a href="#overview">Overview</a>
+    <a href="#team">Team</a>
+    <a href="#stack">Tech Stack</a>
+    <a href="#screens">Screens</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#gaps">Gap Analysis</a>
+    <a href="#db">Database</a>
+    <a href="#api">API</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#tasks">Tasks</a>
+    <a href="#links">Links</a>
+</nav>
+
+<!-- OVERVIEW -->
+<section id="overview">
+    <h2>Product Overview</h2>
+    <p>Fabula is an AI-powered book creation platform. Users create personalized books through guided conversation with an AI that generates text and illustrations in real-time.</p>
+
+    <div class="highlight">
+        <strong>Core Principle:</strong> The user is the creator. The AI is a guide. The emotional experience of creation is the product.
+    </div>
+
+    <div class="card-grid" style="margin-top:1rem">
+        <div class="card metric">
+            <div class="number">3</div>
+            <div class="label">Pages in MVP V1 (proof of concept)</div>
+        </div>
+        <div class="card metric">
+            <div class="number">1</div>
+            <div class="label">Genre: Children's Books</div>
+        </div>
+        <div class="card metric">
+            <div class="number">~$1.44</div>
+            <div class="label">Image cost per 30-page book</div>
+        </div>
+        <div class="card metric">
+            <div class="number">5</div>
+            <div class="label">Team Members</div>
+        </div>
+    </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+    <h2>Team</h2>
+    <table>
+        <tr><th>Name</th><th>Role</th><th>Key Responsibility</th></tr>
+        <tr><td><strong>Aviz Maeir</strong></td><td>Tech Lead</td><td>Architecture, AI integration, agent (Fabulan)</td></tr>
+        <tr><td><strong>Yael Eshet</strong></td><td>Design & Product</td><td>Figma screens, logo, UX, brand</td></tr>
+        <tr><td><strong>Rinat Kinan</strong></td><td>PM & Prompts</td><td>PRD, timelines, prompt engineering</td></tr>
+        <tr><td><strong>Shulamit</strong></td><td>Developer</td><td>Frontend/backend development</td></tr>
+        <tr><td><strong>Shai Butzer</strong></td><td>Business & AI Architecture</td><td>Business model, 6-agent AI architecture doc</td></tr>
+    </table>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+    <h2>Tech Stack</h2>
+    <table>
+        <tr><th>Layer</th><th>Technology</th><th>Status</th></tr>
+        <tr><td>Framework</td><td>Next.js 16.2.1 (App Router)</td><td><span class="status status-done">In Use</span></td></tr>
+        <tr><td>UI</td><td>React 19 + TypeScript + Tailwind CSS 4</td><td><span class="status status-done">In Use</span></td></tr>
+        <tr><td>Database</td><td>Supabase PostgreSQL + RLS</td><td><span class="status status-done">In Use</span></td></tr>
+        <tr><td>Auth</td><td>Supabase Auth (anonymous)</td><td><span class="status status-partial">Basic</span></td></tr>
+        <tr><td>AI Text</td><td>OpenRouter &rarr; Gemini 2.0 Flash</td><td><span class="status status-done">In Use</span></td></tr>
+        <tr><td>AI Images</td><td>Gemini Flash (current) &mdash; migrating to fal/Recraft</td><td><span class="status status-partial">Evaluating</span></td></tr>
+        <tr><td>Edge Functions</td><td>Supabase Edge Functions (Deno)</td><td><span class="status status-done">In Use</span></td></tr>
+        <tr><td>Hosting</td><td>Vercel (auto-deploy from main)</td><td><span class="status status-done">In Use</span></td></tr>
+    </table>
+</section>
+
+<!-- SCREENS -->
+<section id="screens">
+    <h2>Screen Status (PRD vs. Code)</h2>
+    <table>
+        <tr><th>Screen</th><th>PRD Section</th><th>Code Status</th><th>Notes</th></tr>
+        <tr>
+            <td>Book Type Selection</td><td>&sect;0</td>
+            <td><span class="status status-todo">Not Built</span></td>
+            <td>No Figma design yet. Can defer for V1 (single genre)</td>
+        </tr>
+        <tr>
+            <td>Chat + Book Preview</td><td>&sect;1</td>
+            <td><span class="status status-done">Working</span></td>
+            <td>SSE streaming, typewriter animation, page flip, image generation</td>
+        </tr>
+        <tr>
+            <td>Create Panel (Settings)</td><td>&sect;2</td>
+            <td><span class="status status-partial">UI Only</span></td>
+            <td>Selections render but are NOT connected to AI</td>
+        </tr>
+        <tr>
+            <td>Uploads Panel</td><td>&sect;3</td>
+            <td><span class="status status-todo">Placeholder</span></td>
+            <td>Empty state only, no upload functionality</td>
+        </tr>
+        <tr>
+            <td>Editor</td><td>&sect;4</td>
+            <td><span class="status status-done">Working</span></td>
+            <td>Text editing, per-page styling, undo/redo (redo has bug), save</td>
+        </tr>
+        <tr>
+            <td>Handwritten Dedication</td><td>&sect;5</td>
+            <td><span class="status status-todo">Not Built</span></td>
+            <td>No Figma design. Emotional highlight feature</td>
+        </tr>
+        <tr>
+            <td>Print & Production</td><td>&sect;6</td>
+            <td><span class="status status-todo">Not Built</span></td>
+            <td>No Figma design</td>
+        </tr>
+        <tr>
+            <td>Payment & Checkout</td><td>&sect;7</td>
+            <td><span class="status status-todo">Not Built</span></td>
+            <td>Can be UI-only for MVP (Tranzila)</td>
+        </tr>
+    </table>
+
+    <h3>Chat + Book Preview &mdash; Feature Breakdown</h3>
+    <table>
+        <tr><th>Feature</th><th>Status</th><th>Notes</th></tr>
+        <tr><td>Message bubbles (streaming)</td><td><span class="status status-done">Done</span></td><td></td></tr>
+        <tr><td>Text input + send</td><td><span class="status status-done">Done</span></td><td></td></tr>
+        <tr><td>Session creation (anon auth)</td><td><span class="status status-done">Done</span></td><td>URL updates to /atelier/{uuid}</td></tr>
+        <tr><td>Typewriter text animation</td><td><span class="status status-done">Done</span></td><td>35ms/char, blinking cursor</td></tr>
+        <tr><td>Image loading animation</td><td><span class="status status-partial">Generic</span></td><td>PRD wants branded "painting" animation</td></tr>
+        <tr><td>Page flip (click)</td><td><span class="status status-done">Done</span></td><td>CSS slide, 350ms</td></tr>
+        <tr><td>Natural swipe/drag flip</td><td><span class="status status-todo">Missing</span></td><td>PRD requires real-book feel</td></tr>
+        <tr><td>Voice input</td><td><span class="status status-todo">Missing</span></td><td>Button rendered, no handler</td></tr>
+        <tr><td>Quick-reply chips</td><td><span class="status status-todo">Missing</span></td><td></td></tr>
+        <tr><td>Hebrew RTL flip</td><td><span class="status status-todo">Missing</span></td><td></td></tr>
+        <tr><td>Auto-advance pages</td><td><span class="status status-done">Done</span></td><td>1.5s after typewriter completes</td></tr>
+    </table>
+
+    <h3>Editor &mdash; Feature Breakdown</h3>
+    <table>
+        <tr><th>Feature</th><th>Status</th><th>Notes</th></tr>
+        <tr><td>Inline text editing</td><td><span class="status status-done">Done</span></td><td>contentEditable</td></tr>
+        <tr><td>Per-page styling</td><td><span class="status status-done">Done</span></td><td></td></tr>
+        <tr><td>Font family (6 options)</td><td><span class="status status-partial">Partial</span></td><td>Fonts not loaded &mdash; fallback to Georgia</td></tr>
+        <tr><td>Font size S/M/L</td><td><span class="status status-done">Done</span></td><td></td></tr>
+        <tr><td>Bold/Italic/Underline</td><td><span class="status status-done">Done</span></td><td></td></tr>
+        <tr><td>Text/highlight color</td><td><span class="status status-done">Done</span></td><td>10 presets each</td></tr>
+        <tr><td>Save + undo</td><td><span class="status status-done">Done</span></td><td></td></tr>
+        <tr><td>Redo</td><td><span class="status status-partial">Bug</span></td><td>Off-by-one index error</td></tr>
+        <tr><td>Regenerate illustration</td><td><span class="status status-todo">Missing</span></td><td>Edge function exists, not wired</td></tr>
+        <tr><td>Upload custom image</td><td><span class="status status-todo">Missing</span></td><td></td></tr>
+    </table>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+    <h2>Image Generation Cost Analysis</h2>
+
+    <div class="highlight warn">
+        <strong>Key finding:</strong> Yael's pricing model assumed $0.20/image. Actual API costs are $0.024&ndash;0.04/image &mdash; <strong>5&ndash;8x cheaper</strong>. A 30-page book drops from ~$7.80 to $0.86&ndash;1.44 for images.
+    </div>
+
+    <h3>Provider Comparison (30-page book, 1.2x retry factor)</h3>
+    <table>
+        <tr><th>Provider / Model</th><th>What it does</th><th>Cost/page (×1.2)</th><th>Cost/30-page book</th></tr>
+        <tr class="winner"><td><strong>fal &ndash; FLUX.2 dev edit</strong></td><td>Edit with reference, cheapest</td><td>$0.0288</td><td><strong>$0.864</strong></td></tr>
+        <tr><td>Recraft V2 raster</td><td>Text-to-image, cheap tier</td><td>$0.0264</td><td>$0.792</td></tr>
+        <tr><td>fal &ndash; FLUX Kontext Pro</td><td>Edit/continue, strong preservation</td><td>$0.048</td><td>$1.44</td></tr>
+        <tr><td>Recraft V4 raster</td><td>Text-to-image, higher quality</td><td>$0.048</td><td>$1.44</td></tr>
+        <tr><td>Recraft V3 image-to-image</td><td>Edit/variation from image</td><td>$0.048</td><td>$1.44</td></tr>
+        <tr><td>fal &ndash; FLUX.2 dev LoRA edit</td><td>Edit with reference + LoRA style</td><td>$0.0504</td><td>$1.512</td></tr>
+    </table>
+
+    <h3>Style Training Costs</h3>
+    <table>
+        <tr><th>Provider</th><th>Method</th><th>Cost</th><th>Amortized (100 books)</th></tr>
+        <tr><td>fal</td><td>LoRA training (1000 steps)</td><td>$8.00</td><td>$0.08/book</td></tr>
+        <tr><td>Recraft</td><td>Image style creation</td><td>$0.04/request</td><td>Negligible</td></tr>
+    </table>
+
+    <h3>Upscale for Print</h3>
+    <table>
+        <tr><th>Provider</th><th>Method</th><th>Cost/image</th></tr>
+        <tr class="winner"><td><strong>Recraft</strong></td><td>Crisp Upscale</td><td><strong>$0.004</strong></td></tr>
+        <tr><td>fal</td><td>Topaz upscale (24MP)</td><td>$0.08</td></tr>
+        <tr><td>Recraft</td><td>V4 Pro (print-ready)</td><td>$0.25</td></tr>
+    </table>
+
+    <h3>Recommended Approaches</h3>
+    <div class="card-grid">
+        <div class="card">
+            <h3 style="margin-top:0">Ultra-Cheap</h3>
+            <p><strong>~$0.86/book</strong></p>
+            <p>fal FLUX.2 dev + LoRA per style</p>
+            <p style="color:var(--muted);font-size:0.85rem">Lowest cost at scale. Requires LoRA investment ($8/style). Best when styles reuse across many books.</p>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0">Balanced</h3>
+            <p><strong>~$1.44/book</strong></p>
+            <p>fal Kontext Pro OR Recraft V3/V4</p>
+            <p style="color:var(--muted);font-size:0.85rem">Same price, different strengths. Kontext = AI editing. Recraft = style systems. Decision is operational.</p>
+        </div>
+        <div class="card">
+            <h3 style="margin-top:0">Print-First</h3>
+            <p><strong>+$0.12&ndash;7.50/book upscale</strong></p>
+            <p>Draft cheap, upscale finals only</p>
+            <p style="color:var(--muted);font-size:0.85rem">Recraft Crisp Upscale wins (20x cheaper than fal Topaz). For premium: V4 Pro at $0.25/image.</p>
+        </div>
+    </div>
+</section>
+
+<!-- GAP ANALYSIS -->
+<section id="gaps">
+    <h2>Gap Analysis: PRD vs. Current Code</h2>
+
+    <h3>Critical Gaps (Must fix for MVP V1)</h3>
+    <table>
+        <tr><th>#</th><th>Gap</th><th>Effort</th></tr>
+        <tr><td>1</td><td>CreatePanel not connected to AI &mdash; selections don't affect generation</td><td>Medium</td></tr>
+        <tr><td>2</td><td>Image persistence bug &mdash; base64 images lost on reload</td><td>Small</td></tr>
+        <tr><td>3</td><td>Font loading &mdash; fonts referenced but not imported</td><td>Small</td></tr>
+        <tr><td>4</td><td>Editor redo bug &mdash; off-by-one index</td><td>Trivial</td></tr>
+    </table>
+
+    <h3>Important Gaps (Should have for MVP)</h3>
+    <table>
+        <tr><th>#</th><th>Gap</th><th>Effort</th></tr>
+        <tr><td>5</td><td>Regenerate illustration per page (edge function exists, not wired)</td><td>Medium</td></tr>
+        <tr><td>6</td><td>Natural page flip (swipe/drag gesture)</td><td>Medium</td></tr>
+        <tr><td>7</td><td>Voice input (Web Speech API)</td><td>Medium</td></tr>
+        <tr><td>8</td><td>Upload functionality (Supabase Storage)</td><td>Medium</td></tr>
+        <tr><td>9</td><td>Auth UI (Google + Email)</td><td>Medium</td></tr>
+        <tr><td>10</td><td>Hebrew RTL page flip direction</td><td>Small</td></tr>
+        <tr><td>11</td><td>Branded loading animation</td><td>Design-dependent</td></tr>
+    </table>
+
+    <h3>Post-MVP</h3>
+    <table>
+        <tr><th>Feature</th><th>Notes</th></tr>
+        <tr><td>Handwritten dedication page</td><td>No Figma design yet</td></tr>
+        <tr><td>Print &amp; production setup</td><td>No Figma design yet</td></tr>
+        <tr><td>Payment (Tranzila)</td><td>Can be UI-only initially</td></tr>
+        <tr><td>Multi-agent routing</td><td>Shai's 6-agent architecture</td></tr>
+        <tr><td>Cookbook / How-to book types</td><td>Requires new prompts, grids, styles</td></tr>
+        <tr><td>Character consistency</td><td>Character sheet approach</td></tr>
+    </table>
+</section>
+
+<!-- DATABASE -->
+<section id="db">
+    <h2>Database Schema</h2>
+
+    <h3>chat_sessions</h3>
+    <table>
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>id</td><td>uuid PK</td><td>gen_random_uuid()</td></tr>
+        <tr><td>user_id</td><td>uuid FK &rarr; auth.users</td><td>NULLABLE (anonymous users)</td></tr>
+        <tr><td>title</td><td>text</td><td>Default 'New Book', updated on generation</td></tr>
+        <tr><td>book_data</td><td>jsonb</td><td>Full BookData JSON</td></tr>
+        <tr><td>created_at</td><td>timestamptz</td><td></td></tr>
+        <tr><td>updated_at</td><td>timestamptz</td><td></td></tr>
+    </table>
+
+    <h3>chat_messages</h3>
+    <table>
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>id</td><td>uuid PK</td><td></td></tr>
+        <tr><td>session_id</td><td>uuid FK &rarr; chat_sessions</td><td>CASCADE, NOT NULL</td></tr>
+        <tr><td>role</td><td>text</td><td>'user' or 'assistant'</td></tr>
+        <tr><td>content</td><td>text</td><td>NOT NULL</td></tr>
+        <tr><td>created_at</td><td>timestamptz</td><td></td></tr>
+    </table>
+
+    <h3>book_images</h3>
+    <table>
+        <tr><th>Column</th><th>Type</th><th>Notes</th></tr>
+        <tr><td>id</td><td>uuid PK</td><td></td></tr>
+        <tr><td>session_id</td><td>uuid FK &rarr; chat_sessions</td><td>CASCADE, NOT NULL</td></tr>
+        <tr><td>page_number</td><td>integer</td><td>0 = cover</td></tr>
+        <tr><td>prompt</td><td>text</td><td>NOT NULL</td></tr>
+        <tr><td>image_url</td><td>text</td><td>NULLABLE (bug: base64 not stored)</td></tr>
+        <tr><td>model</td><td>text</td><td>Default 'gemini'</td></tr>
+        <tr><td>regenerate_allowed</td><td>boolean</td><td>Default false</td></tr>
+    </table>
+</section>
+
+<!-- API -->
+<section id="api">
+    <h2>API Endpoints</h2>
+
+    <div class="card">
+        <h3 style="margin-top:0">POST /functions/v1/chat <span class="status status-done">PRIMARY</span></h3>
+        <p>Main chat + book generation endpoint. SSE streaming response.</p>
+        <table>
+            <tr><th>Request</th><th>Response (SSE)</th></tr>
+            <tr>
+                <td><code>{ messages: [{role, text}], sessionId }</code></td>
+                <td>
+                    <code>data: {"content": "..."}</code><br>
+                    <code>data: {"bookData": {...}}</code><br>
+                    <code>data: {"image": {pageNumber, url}}</code><br>
+                    <code>data: [DONE]</code>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0">POST /functions/v1/generate-image <span class="status status-partial">Exists, Not Wired</span></h3>
+        <p>Standalone image regeneration. Uploads to Supabase Storage (unlike chat function).</p>
+        <table>
+            <tr><th>Request</th><th>Response</th></tr>
+            <tr>
+                <td><code>{ prompt, sessionId, pageNumber, model }</code></td>
+                <td><code>{ image_url, cached }</code></td>
+            </tr>
+        </table>
+    </div>
+</section>
+
+<!-- DECISIONS -->
+<section id="decisions">
+    <h2>Key Decisions</h2>
+    <table>
+        <tr><th>Decision</th><th>Date</th><th>Who</th></tr>
+        <tr><td>Tech stack: Next.js + Supabase</td><td>Mar 27</td><td>Aviz + Shulamit</td></tr>
+        <tr><td>Single chat interface (agents behind scenes)</td><td>Mar 31</td><td>Shai, Yael, Rinat</td></tr>
+        <tr><td>MVP V1: 3 pages proof of concept</td><td>Mar 31</td><td>Rinat confirmed</td></tr>
+        <tr><td>Bot persona: "Fabulan" (&#1508;&#1488;&#1489;&#1493;&#1500;&#1503;)</td><td>Mar 31</td><td>Team vote</td></tr>
+        <tr><td>PDF screens acceptable (not full Figma export)</td><td>Mar 31</td><td>Yael asked, confirmed</td></tr>
+        <tr><td>Pages created one-by-one in chat (not entire book)</td><td>Mar 31</td><td>Rinat confirmed</td></tr>
+        <tr><td>Yael updating Figma for MVP V1</td><td>Apr 5</td><td>Yael (private msg)</td></tr>
+        <tr><td>Vibe coding approach &mdash; fast, change as needed</td><td>Apr 5</td><td>Yael</td></tr>
+    </table>
+
+    <h3>Open Questions</h3>
+    <table>
+        <tr><th>Question</th><th>Owner</th></tr>
+        <tr><td>When to require login? (save draft? X illustrations? X pages?)</td><td>Team</td></tr>
+        <tr><td>AI models for production images (fal vs Recraft)</td><td>Aviz</td></tr>
+        <tr><td>GenRoute costs &mdash; now researched, needs team validation</td><td>Aviz + Yael</td></tr>
+        <tr><td>Exact MVP timeline</td><td>Aviz</td></tr>
+        <tr><td>Figma screens delivery ETA</td><td>Yael</td></tr>
+        <tr><td>Book page count: 3 for V1 (current AI generates 8)</td><td>Rinat</td></tr>
+    </table>
+</section>
+
+<!-- TASKS -->
+<section id="tasks">
+    <h2>Open Tasks</h2>
+
+    <h3>Urgent (This Week)</h3>
+    <table>
+        <tr><th>Task</th><th>Owner</th><th>Status</th></tr>
+        <tr><td>Respond to Yael's task list (timelines, costs)</td><td>Aviz</td><td><span class="status status-partial">In Progress</span></td></tr>
+        <tr><td>Validate GenRoute cost model with team</td><td>Aviz</td><td><span class="status status-done">Researched</span></td></tr>
+        <tr><td>Send Figma/PDF screens</td><td>Yael</td><td><span class="status status-partial">Updating</span></td></tr>
+        <tr><td>5-10 min call about Figma file</td><td>Yael + Shulamit</td><td><span class="status status-todo">Pending</span></td></tr>
+        <tr><td>Clarify if additional spec doc needed</td><td>Rinat</td><td><span class="status status-partial">Says Fabulan understood</span></td></tr>
+    </table>
+
+    <h3>Tech Fixes (Ready to Implement)</h3>
+    <table>
+        <tr><th>Task</th><th>Priority</th><th>Effort</th></tr>
+        <tr><td>Fix image persistence (upload to Storage)</td><td>Critical</td><td>Small</td></tr>
+        <tr><td>Fix editor redo bug</td><td>Critical</td><td>Trivial</td></tr>
+        <tr><td>Load Google Fonts</td><td>Critical</td><td>Small</td></tr>
+        <tr><td>Wire CreatePanel to chat</td><td>High</td><td>Medium</td></tr>
+        <tr><td>Wire regenerate illustration button</td><td>High</td><td>Medium</td></tr>
+        <tr><td>Hebrew RTL support</td><td>Medium</td><td>Small</td></tr>
+        <tr><td>Auth UI (Google + Email)</td><td>Medium</td><td>Medium</td></tr>
+    </table>
+</section>
+
+<!-- LINKS -->
+<section id="links">
+    <h2>Quick Links</h2>
+    <div class="card-grid">
+        <div class="card link-list">
+            <h3 style="margin-top:0">Production</h3>
+            <a href="https://fabula-v2-gamma.vercel.app/atelier" target="_blank">App (Vercel)</a>
+            <a href="https://github.com/aviz85/fabula-v2" target="_blank">GitHub Repo (private)</a>
+            <a href="https://vercel.com/aviz85s-projects/fabula-v2" target="_blank">Vercel Dashboard</a>
+            <a href="https://supabase.com/dashboard/project/yeuffzcndhvbbmdjrvlw" target="_blank">Supabase Dashboard</a>
+        </div>
+        <div class="card link-list">
+            <h3 style="margin-top:0">Documents</h3>
+            <a href="https://docs.google.com/document/d/1i7EmhmjWOMOE6rmHqL0u80XDdZ4PS2RqMcxZ3eWEpIY/edit" target="_blank">PRD v1.2 (Google Doc)</a>
+            <a href="https://docs.google.com/document/d/1b0xLlJm3wapYd2D3ema2uIatruFI3fhPwxp02oig8r8/edit" target="_blank">Dev Resources & Access</a>
+            <a href="https://drive.google.com/drive/folders/1HntB4AHkKmEJAbkKcme7_2iDmeIor4qT" target="_blank">Shared Drive Folder</a>
+        </div>
+    </div>
+</section>
+
+</div>
+
+<footer style="background:var(--primary);color:white;text-align:center;padding:2rem;margin-top:2rem">
+    <p>Fabula MVP V1 &mdash; Internal Documentation</p>
+    <p style="opacity:0.6;font-size:0.8rem">Generated by Fabulan &bull; April 5, 2026</p>
+</footer>
+
+</body>
+</html>
